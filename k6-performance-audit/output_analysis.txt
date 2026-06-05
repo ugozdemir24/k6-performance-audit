@@ -1,0 +1,115 @@
+ Performance Audit & Reliability Engineering Report
+
+Target System: test.k6.io / QuickPizza
+Tool: Grafana k6
+Test Type: Baseline, Spike, Soak, and Burst Load Testing
+Analyst: Umay
+
+...................................................................................................................................................................................................................................................
+
+
+1. Executive Summary
+
+This performance audit evaluates the stability, responsiveness, and reliability of the QuickPizza demo system under different traffic patterns. The test was conducted as a personal engineering practice project to improve practical skills in load testing, performance analysis, and reliability-oriented reporting.
+
+During the test, the system handled 3544 HTTP requests with a maximum of 30 virtual users. The results were highly stable, with a 0.00% HTTP failure rate, 99.94% business success rate, and 99.98% check success rate.
+
+The global p95 response time was 218.66 ms, which indicates that the majority of users received fast responses. However, the maximum response time reached **1488.35 ms**, mainly during the spike scenario. This shows that the system is reliable overall, but still has tail-latency behavior under sudden traffic increases.
+
+...................................................................................................................................................................................................................................................
+
+
+ 2. Key Metrics
+
+| Metric                |     Result |
+| --------------------- | ---------: |
+| Total Requests        |       3544 |
+| Max VUs               |         30 |
+| HTTP Failure Rate     |      0.00% |
+| Business Success Rate |     99.94% |
+| Check Success Rate    |     99.98% |
+| Average HTTP Duration |  125.03 ms |
+| Median HTTP Duration  |  161.34 ms |
+| p95 HTTP Duration     |  218.66 ms |
+| Max HTTP Duration     | 1488.35 ms |
+| Scenario p95 Duration | 5741.80 ms |
+
+The system passed all defined thresholds This confirms that the application remained available and functional during the test.
+
+...................................................................................................................................................................................................................................................
+
+
+ 3. Scenario-Based Analysis
+
+ Baseline Load
+
+The baseline scenario performed strongly, with a p95 latency of **199.93 ms** and a maximum latency of **300.08 ms**. This shows that the system handles normal traffic with stable and predictable response times.
+Spike Load
+
+The spike scenario exposed the highest latency value: **1488.35 ms**. Although the p95 value remained acceptable at **252.19 ms**, this maximum value indicates that sudden traffic increases can create isolated latency spikes.
+
+This does not mean the system failed. Instead, it shows that tail latency should be investigated more deeply.
+
+ Soak Stability
+
+The soak scenario remained stable, with a p95 latency of **194.63 ms**. No clear performance degradation was observed during the tested duration.
+
+Burst After Idle
+
+The burst-after-idle scenario had the best p95 result at **186.04 ms**. This suggests that the system does not suffer from a major warm-up or cold-start delay after idle periods.
+
+...................................................................................................................................................................................................................................................
+
+
+## 4. Page-Level Findings
+
+| Page     |       p95 |        Max |
+| -------- | --------: | ---------: |
+| Homepage | 223.99 ms | 1488.35 ms |
+| News     | 213.47 ms |  500.58 ms |
+| Contacts | 218.66 ms |  333.37 ms |
+
+All pages passed their p95 thresholds. The homepage had the highest outlier, but its p95 remained low. This means the issue is not consistent homepage slowness, but an isolated latency spike.
+
+...................................................................................................................................................................................................................................................
+
+
+ 5. Engineering Observations
+
+The system shows strong average performance and high reliability. The main risk isn't request failure, but latency predictability during sudden traffic changes.
+
+The difference between p95 latency and maximum latency is important. While most users receive fast responses, a small number of requests may experience much slower behavior under stress.
+
+The exported report does not include detailed p99 values. For future tests , p99 should be added to the  k6 summary statistics because it gives better visibility into tail latency.
+
+Recommended k6 configuration:
+
+```js
+summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)']
+```
+
+...................................................................................................................................................................................................................................................
+
+ 6. Recommendations
+
+To improve the test and make the audit more production-like:
+
+ Add p99 metrics to the exported report.
+ Repeat spike tests to confirm whether the 1488 ms latency is consistent.
+Use more detailed endpoint and operation tags.
+ Correlate k6 metrics with backend logs , CPU, memory, and database metrics.
+ Monitor connection timing, especially blocked time and TLS handshaking.
+ Review caching , compression, and static asset delivery.
+ Use Grafana dashboards for scenario based comparison.
+
+...................................................................................................................................................................................................................................................
+
+ 7.  Conclusion
+
+The QuickPizza system demonstrated strong reliability under the tested workload. It achieved **zero HTTP failures**, a 99.94% business success rate**, and a low 218.66 ms p95 response time.
+
+The main improvement area is tail latency during spike traffic. The system does not appear unstable, but the maximum latency of 1488.35 ms shows that sudden traffic increases can create isolated slow responses.
+
+Overall, this test represents more than a basic load test. It demonstrates scenario-based performance analysis, threshold validation, businesslevel reliability checks, and engineering-oriented interpretation of latency behavior.
+
+This project can be presented in a portfolio as a compact example of **Performance Audit & Reliability Engineering** using Grafana k6..
